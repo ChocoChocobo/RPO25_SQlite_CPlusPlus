@@ -39,6 +39,39 @@ void ShowStudents(sqlite3* db)
     sqlite3_finalize(stmt);
 }
 
+// Функция по передаче пользовательских данных UPDATE
+void AddStudent(sqlite3* db, std::string name, int age)
+{
+    sqlite3_stmt* stmt = nullptr;
+    // ПО ЭЛЕМЕНТАРНОМУ: в переменную заносим количество строк из таблиц
+    int result = sqlite3_prepare_v2 // Подготовка SQL-команды для исполнения
+    (
+        db,
+        "INSERT INTO students(name, age) VALUES (?, ?);",
+        -1,
+        &stmt,
+        nullptr
+    );
+    // Если возникла ошибка, то аварийно выходим из функции
+    if (result != SQLITE_OK)
+    {
+        std::cout << "Возникла ошибка во время выполнения SQL-команды!" << std::endl;
+        return;
+    }
+    // Иначе строку запроса INSERT INTO изменяем, подвязывая переменные, которые передаются в функцию.
+    else
+    {
+        //         1 - порядковый номер столбца
+        //         c_str() - преобразует тип данных string в указатель на символы
+        result = sqlite3_bind_text(stmt, 1, name.c_str(), -1, SQLITE_TRANSIENT);
+        result = sqlite3_bind_int(stmt, 2, age);
+    }
+
+    sqlite3_finalize(stmt);
+}
+
+// Задание на понимание кода: каков жизненный цикл указателя stmt в функциях AddStudent и ShowStudent. Как происходит очистка памяти у данного указателя?
+
 // Функция для исполнения SQL команд
 bool TryExecuteSQL(sqlite3* db, const char* sql)
 {
